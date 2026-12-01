@@ -1,0 +1,6 @@
+com\epam\jmp\streams\StreamTasks$ValueExtremes.class
+com\epam\jmp\streams\Prop.class
+com\epam\jmp\streams\StreamTasks$PartitionState.class
+com\epam\jmp\streams\StreamTasks$OddEvenSums.class
+com\epam\jmp\streams\StreamTasks.class
+com\epam\jmp\streams\StreamTasks$SumAndNullCount.class
