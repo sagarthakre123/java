@@ -7,7 +7,7 @@
         if (b == 0) {
             throw new ArithmeticException("Division by zero");
         }
-        return a / b;
+        return Math.floorDiv(a, b);
     }
 
     public int mult(int a, int b) {
