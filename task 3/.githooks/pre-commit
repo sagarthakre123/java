@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+
+if command -v mvnw >/dev/null 2>&1; then
+    mvnw -q test
+elif command -v mvn >/dev/null 2>&1; then
+    mvn -q test
+else
+    echo "Maven is required to run the pre-commit build."
+    exit 1
+fi

@@ -1,0 +1,5 @@
+#!/bin/sh
+if [ -n "$(git status --porcelain)" ]; then
+    echo "Push blocked: commit or stash all working-tree changes first."
+    exit 1
+fi

@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-labelledby="title">
+    <title id="title">Calculator</title>
+    <rect x="28" y="12" width="104" height="136" rx="14" fill="#243b63"/>
+    <rect x="42" y="27" width="76" height="32" rx="5" fill="#d9f3ea"/>
+    <g fill="#fff">
+        <circle cx="52" cy="78" r="8"/><circle cx="80" cy="78" r="8"/><circle cx="108" cy="78" r="8"/>
+        <circle cx="52" cy="106" r="8"/><circle cx="80" cy="106" r="8"/><circle cx="108" cy="106" r="8"/>
+        <circle cx="52" cy="134" r="8"/><circle cx="80" cy="134" r="8"/>
+    </g>
+    <circle cx="108" cy="134" r="8" fill="#4fc49a"/>
+</svg>

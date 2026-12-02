@@ -1,0 +1,4 @@
+# <type>(<scope>): <summary>
+#
+# Types: feat, fix, docs, test, build, chore, refactor
+# Example: feat(calculator): add square root operation
