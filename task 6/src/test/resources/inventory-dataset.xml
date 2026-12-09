@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<dataset>
+    <INVENTORY SKU="A-100" ITEM_NAME="Notebook" QUANTITY="5" UNIT_PRICE="2.50"/>
+    <INVENTORY SKU="B-200" ITEM_NAME="Pen" QUANTITY="10" UNIT_PRICE="0.75"/>
+</dataset>
