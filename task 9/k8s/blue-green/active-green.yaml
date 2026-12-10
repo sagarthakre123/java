@@ -1,0 +1,27 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: micro-recipient
+  namespace: microservices
+spec:
+  selector:
+    app: micro-recipient
+    version: green
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: micro-collector
+  namespace: microservices
+spec:
+  selector:
+    app: micro-collector
+    version: green
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
