@@ -66,7 +66,10 @@ docker build --build-arg APP_MODULE=micro-sender -t micro-sender:1.0.0 .
 docker build --build-arg APP_MODULE=micro-recipient -t micro-recipient:1.0.0 .
 docker build --build-arg APP_MODULE=micro-collector -t micro-collector:1.0.0 .
 docker build --build-arg APP_MODULE=micro-visualizer -t micro-visualizer:1.0.0 .
-kind load docker-image micro-sender:1.0.0 micro-recipient:1.0.0 micro-collector:1.0.0 micro-visualizer:1.0.0
+minikube image load micro-sender:1.0.0
+minikube image load micro-recipient:1.0.0
+minikube image load micro-collector:1.0.0
+minikube image load micro-visualizer:1.0.0
 kubectl apply -f k8s/postgres-schema.yaml
 kubectl apply -f k8s/deployment.yaml
 kubectl apply -f k8s/monitoring.yaml
@@ -82,6 +85,14 @@ Every application pod is annotated for `/actuator/prometheus`, so Prometheus
 scrapes each collector replica separately. Access Grafana via
 `http://<node-address>:30300` and the visualizer via
 `http://<node-address>:30084`; the sender is available at port `30081`.
+With Minikube's Docker driver on Windows, use port forwarding when the node IP
+isn't reachable from the host:
+
+```powershell
+kubectl -n microservices port-forward svc/grafana 3000:3000
+kubectl -n microservices port-forward svc/micro-sender 8081:8080
+kubectl -n microservices port-forward svc/micro-visualizer 8084:8080
+```
 
 ### Blue/green rollouts
 
@@ -90,7 +101,7 @@ release source and stage both colors beside the current Deployment:
 
 ```powershell
 docker build --build-arg APP_MODULE=micro-collector -t micro-collector:1.1.0 .
-kind load docker-image micro-collector:1.1.0
+minikube image load micro-collector:1.1.0
 kubectl apply -f k8s/blue-green/collector.yaml
 kubectl -n microservices rollout status deployment/micro-collector-blue
 kubectl -n microservices rollout status deployment/micro-collector-green
@@ -106,7 +117,8 @@ by staging both colors alongside them, then switch both Services together:
 ```powershell
 docker build --build-arg APP_MODULE=micro-recipient -t micro-recipient:1.1.0 .
 docker build --build-arg APP_MODULE=micro-collector -t micro-collector:1.2.0 .
-kind load docker-image micro-recipient:1.1.0 micro-collector:1.2.0
+minikube image load micro-recipient:1.1.0
+minikube image load micro-collector:1.2.0
 kubectl apply -f k8s/blue-green/recipient-and-collector.yaml
 kubectl -n microservices rollout status deployment/micro-recipient-blue
 kubectl -n microservices rollout status deployment/micro-collector-blue
@@ -121,6 +133,17 @@ for the paired rollout, apply `k8s/blue-green/active-blue.yaml`. Blue and green
 pods remain independently visible in Prometheus; the dashboard labels collector
 series by pod. Keep the prior Deployment set until the green rollout is verified.
 
-The Docker and Kubernetes executables were unavailable during implementation,
-so live deployment, Grafana verification, and requested screenshots remain to
-be completed on a machine with those tools and a running cluster.
+## Runtime verification
+
+The Compose stack and Minikube deployment were exercised locally. The smoke test
+posted a notification to the sender and confirmed it was persisted and returned
+by the visualizer. Prometheus discovered the application pods, including the
+collector replicas; both collector-only and paired recipient/collector
+blue/green rollouts reached Ready, with traffic switched to green. The Grafana
+dashboard displayed per-pod collector metrics and service availability.
+
+The local blue/green demonstration used separate version tags pointing to the
+same built application content. Build the tags from distinct release sources
+when demonstrating a functional version change.
+
+Runtime dashboard evidence: [Kubernetes Grafana dashboard](./screenshots/kubernetes-grafana.png).
