@@ -3,76 +3,27 @@
        xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
        xmlns:context="http://www.springframework.org/schema/context"
        xmlns:p="http://www.springframework.org/schema/p"
-       xmlns:jpa="http://www.springframework.org/schema/data/jpa"
-       xmlns:tx="http://www.springframework.org/schema/tx"
        xsi:schemaLocation="http://www.springframework.org/schema/beans
                            https://www.springframework.org/schema/beans/spring-beans.xsd
                            http://www.springframework.org/schema/context
-                           https://www.springframework.org/schema/context/spring-context.xsd
-                           http://www.springframework.org/schema/data/jpa
-                           https://www.springframework.org/schema/data/jpa/spring-jpa.xsd
-                           http://www.springframework.org/schema/tx
-                           https://www.springframework.org/schema/tx/spring-tx.xsd">
+                           https://www.springframework.org/schema/context/spring-context.xsd">
 
     <context:property-placeholder location="classpath:application.properties"/>
-    <context:annotation-config/>
 
-    <bean id="dataSource" class="org.springframework.jdbc.datasource.DriverManagerDataSource"
-          p:driverClassName="org.h2.Driver"
-          p:url="${booking.db.url}"
-          p:username="${booking.db.username}"
-          p:password="${booking.db.password}"/>
+    <bean id="inMemoryStorage"
+          class="com.epam.jmp.task11.booking.storage.InMemoryStorage"/>
 
-    <bean id="databasePopulator"
-          class="org.springframework.jdbc.datasource.init.ResourceDatabasePopulator">
-        <property name="scripts">
-            <array>
-                <value>classpath:schema-h2.sql</value>
-                <value>classpath:data-h2.sql</value>
-            </array>
-        </property>
-    </bean>
+    <bean class="com.epam.jmp.task11.booking.config.StorageDataLoader"
+          p:seedFile="${booking.seed.file}"/>
 
-    <bean id="dataSourceInitializer"
-          class="org.springframework.jdbc.datasource.init.DataSourceInitializer"
-          p:dataSource-ref="dataSource"
-          p:databasePopulator-ref="databasePopulator"/>
-
-    <bean id="entityManagerFactory"
-          class="org.springframework.orm.jpa.LocalContainerEntityManagerFactoryBean"
-          depends-on="dataSourceInitializer"
-          p:dataSource-ref="dataSource"
-          p:packagesToScan="com.epam.jmp.task11.booking.domain">
-        <property name="jpaVendorAdapter">
-            <bean class="org.springframework.orm.jpa.vendor.HibernateJpaVendorAdapter"/>
-        </property>
-        <property name="jpaProperties">
-            <props>
-                <prop key="hibernate.hbm2ddl.auto">validate</prop>
-                <prop key="hibernate.dialect">org.hibernate.dialect.H2Dialect</prop>
-                <prop key="hibernate.jdbc.time_zone">UTC</prop>
-                <prop key="hibernate.cache.use_second_level_cache">true</prop>
-                <prop key="hibernate.cache.use_query_cache">true</prop>
-                <prop key="hibernate.cache.region.factory_class">org.hibernate.cache.jcache.internal.JCacheRegionFactory</prop>
-                <prop key="hibernate.javax.cache.provider">com.github.benmanes.caffeine.jcache.spi.CaffeineCachingProvider</prop>
-                <prop key="hibernate.javax.cache.missing_cache_strategy">create</prop>
-                <prop key="hibernate.generate_statistics">true</prop>
-            </props>
-        </property>
-    </bean>
-
-    <bean id="transactionManager"
-          class="org.springframework.orm.jpa.JpaTransactionManager"
-          p:entityManagerFactory-ref="entityManagerFactory"/>
-
-    <jpa:repositories base-package="com.epam.jmp.task11.booking.dao"
-                      entity-manager-factory-ref="entityManagerFactory"
-                      transaction-manager-ref="transactionManager"/>
-    <tx:annotation-driven transaction-manager="transactionManager"/>
+    <bean id="userDao" class="com.epam.jmp.task11.booking.dao.UserDao"
+          autowire="byType"/>
+    <bean id="eventDao" class="com.epam.jmp.task11.booking.dao.EventDao"
+          autowire="byType"/>
+    <bean id="ticketDao" class="com.epam.jmp.task11.booking.dao.TicketDao"
+          autowire="byType"/>
 
     <bean id="userService" class="com.epam.jmp.task11.booking.service.UserService"
-          autowire="byType"/>
-    <bean id="userAccountService" class="com.epam.jmp.task11.booking.service.UserAccountService"
           autowire="byType"/>
     <bean id="eventService" class="com.epam.jmp.task11.booking.service.EventService"
           autowire="byType"/>
@@ -81,7 +32,6 @@
 
     <bean id="bookingFacade" class="com.epam.jmp.task11.booking.facade.BookingFacadeImpl">
         <constructor-arg ref="userService"/>
-        <constructor-arg ref="userAccountService"/>
         <constructor-arg ref="eventService"/>
         <constructor-arg ref="ticketService"/>
     </bean>

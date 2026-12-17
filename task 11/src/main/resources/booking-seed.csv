@@ -1,0 +1,7 @@
+# type|id|name/title|email/date
+user|1|Ada Lovelace|ada@example.com
+user|2|Grace Hopper|grace@example.com
+event|101|Java Conference|2027-06-15T09:00:00
+event|102|Spring Workshop|2027-07-20T13:30:00
+# ticket|id|userId|eventId|category|place|price|status
+ticket|1001|1|101|STANDARD|23|49.00|BOOKED

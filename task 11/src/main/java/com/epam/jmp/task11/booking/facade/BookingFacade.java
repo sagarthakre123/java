@@ -3,7 +3,6 @@ package com.epam.jmp.task11.booking.facade;
 import com.epam.jmp.task11.booking.domain.Event;
 import com.epam.jmp.task11.booking.domain.Ticket;
 import com.epam.jmp.task11.booking.domain.User;
-import com.epam.jmp.task11.booking.domain.UserAccount;
 
 import java.math.BigDecimal;
 import java.util.List;
@@ -16,17 +15,13 @@ public interface BookingFacade {
 
     List<User> getAllUsers();
 
-    Optional<UserAccount> getUserAccount(long userId);
-
-    UserAccount refillAccount(long userId, BigDecimal amount);
-
     Event createEvent(Event event);
 
     Optional<Event> getEventById(long eventId);
 
     List<Event> getAllEvents();
 
-    Ticket bookTicket(long userId, long eventId, Ticket.Category category, int place);
+    Ticket bookTicket(long userId, long eventId, Ticket.Category category, int place, BigDecimal price);
 
     Ticket cancelTicket(long ticketId);
 
