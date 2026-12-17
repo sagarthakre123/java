@@ -1,41 +1,42 @@
 package com.epam.jmp.task11.booking.dao;
 
 import com.epam.jmp.task11.booking.domain.Ticket;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
+import org.hibernate.jpa.HibernateHints;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
+import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
-public final class TicketDao extends AbstractMapDao<Ticket> {
+public interface TicketDao extends JpaRepository<Ticket, Long> {
     @Override
-    protected String namespace() {
-        return "ticket";
-    }
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    Optional<Ticket> findById(Long id);
 
-    @Override
-    protected Class<Ticket> entityType() {
-        return Ticket.class;
-    }
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select ticket from Ticket ticket where ticket.id = :id")
+    Optional<Ticket> findByIdForUpdate(@Param("id") long id);
 
-    @Override
-    protected long idOf(Ticket ticket) {
-        return ticket.getId();
-    }
+    @Query("select ticket from Ticket ticket where ticket.user.id = :userId order by ticket.id")
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    List<Ticket> findByUserId(@Param("userId") long userId);
 
-    public List<Ticket> findByUserId(long userId) {
-        return findAll().stream()
-                .filter(ticket -> ticket.getUserId() == userId)
-                .toList();
-    }
+    @Query("select ticket from Ticket ticket where ticket.event.id = :eventId order by ticket.id")
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    List<Ticket> findByEventId(@Param("eventId") long eventId);
 
-    public List<Ticket> findByEventId(long eventId) {
-        return findAll().stream()
-                .filter(ticket -> ticket.getEventId() == eventId)
-                .toList();
-    }
-
-    public boolean isPlaceBooked(long eventId, int place) {
-        return findAll().stream()
-                .anyMatch(ticket -> ticket.getEventId() == eventId
-                        && ticket.getPlace() == place
-                        && ticket.getStatus() == Ticket.Status.BOOKED);
-    }
+    @Query("""
+            select count(ticket) > 0
+            from Ticket ticket
+            where ticket.event.id = :eventId
+              and ticket.place = :place
+              and ticket.status = com.epam.jmp.task11.booking.domain.Ticket.Status.BOOKED
+            """)
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    boolean isPlaceBooked(@Param("eventId") long eventId, @Param("place") int place);
 }

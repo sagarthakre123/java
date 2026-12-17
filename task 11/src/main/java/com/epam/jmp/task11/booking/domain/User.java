@@ -1,9 +1,39 @@
 package com.epam.jmp.task11.booking.domain;
 
-public final class User {
-    private final long id;
-    private final String name;
-    private final String email;
+import jakarta.persistence.Cacheable;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
+import org.hibernate.annotations.Cache;
+import org.hibernate.annotations.CacheConcurrencyStrategy;
+
+@Entity
+@Table(name = "users")
+@Cacheable
+@Cache(usage = CacheConcurrencyStrategy.READ_WRITE)
+public class User {
+    @Id
+    @Positive
+    private long id;
+
+    @NotBlank
+    @Size(max = 160)
+    @Column(nullable = false, length = 160)
+    private String name;
+
+    @NotBlank
+    @Email
+    @Size(max = 254)
+    @Column(nullable = false, unique = true, length = 254)
+    private String email;
+
+    protected User() {
+    }
 
     public User(long id, String name, String email) {
         if (id <= 0) {

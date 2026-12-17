@@ -1,22 +1,39 @@
-# Task 11: Spring event booking
+# Task 11/13: Hibernate event booking
 
-This Java 17 module implements an XML-configured Spring event-booking
-application with user, event, and ticket services; a `BookingFacade`; and DAO
-objects backed by one shared in-memory map.
+This Java 17 module builds on the Spring event-booking facade and persists
+users, prepaid accounts, events, and tickets with Hibernate ORM and Spring Data
+JPA. The XML application context configures H2, repository scanning, Hibernate
+caching, and transaction management.
 
-## Features
+## Booking and account rules
 
-- Storage keys use entity namespaces such as `user:1`, `event:101`, and
-  `ticket:1001`.
-- The `StorageDataLoader` bean post-processor initializes the storage from the
-  seed file configured by `booking.seed.file` in `application.properties`.
-- Spring XML uses setter-based autowiring for DAO/service dependencies and
-  constructor injection for the facade. The `p` namespace configures the seed
-  file property.
-- Tickets check that users and events exist, reject duplicate booked seats,
-  and can be cancelled. A cancelled seat may be booked again.
-- Application and Spring context logs are written to the console and
-  `logs/application.log` through SLF4J/Logback.
+- Creating a user also creates a zero-balance `UserAccount`.
+- Refill amounts must be positive. Booking charges the event's `ticketPrice`;
+  a booking is rejected if the account balance is insufficient.
+- Booking and charging execute in one service-layer transaction. The event row
+  and account row are locked while checking the seat and balance.
+- Cancelling a booked ticket refunds the original amount recorded on that
+  ticket. The cancellation and refund execute in one transaction.
+- Refilling, booking, and cancellation are exposed through `BookingFacade`.
+
+## Database and schema
+
+H2 is used for this standalone module. The context executes
+`src/main/resources/schema-h2.sql` and `data-h2.sql`, then Hibernate validates
+the mappings against that schema. The seed data uses idempotent H2 `MERGE`
+statements.
+
+## Transactions and cache
+
+Service methods define transaction boundaries with Spring
+`@Transactional`; read operations are marked read-only. This keeps multi-DAO
+booking and cancellation operations atomic.
+
+Hibernate second-level caching is enabled for all entities using Caffeine's
+JCache provider.
+Ticket lookup queries also opt into Hibernate's query cache. The integration
+suite checks Hibernate statistics for second-level cache hits and query-cache
+hits/misses.
 
 ## Build, test, and run
 
@@ -27,16 +44,6 @@ mvn verify
 mvn exec:java -Dexec.mainClass=com.epam.jmp.task11.booking.BookingApplication
 ```
 
-Integration tests load `application-context.xml` directly, retrieve
-`BookingFacade`, and exercise the real in-memory booking flow.
-
-## Seed data
-
-Edit `src/main/resources/application.properties` to choose another classpath or
-filesystem seed file. Records use pipe-separated values:
-
-```text
-user|id|name|email
-event|id|title|yyyy-MM-ddTHH:mm:ss
-ticket|id|userId|eventId|category|place|price|status
-```
+Integration tests load `application-context.xml` directly and exercise account
+creation, insufficient-funds rejection, booking, charging, cancellation, and
+refund through `BookingFacade`.

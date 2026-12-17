@@ -1,20 +1,20 @@
 package com.epam.jmp.task11.booking.dao;
 
 import com.epam.jmp.task11.booking.domain.User;
+import org.hibernate.jpa.HibernateHints;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.QueryHints;
 
-public final class UserDao extends AbstractMapDao<User> {
+import jakarta.persistence.QueryHint;
+import java.util.List;
+import java.util.Optional;
+
+public interface UserDao extends JpaRepository<User, Long> {
     @Override
-    protected String namespace() {
-        return "user";
-    }
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    Optional<User> findById(Long id);
 
     @Override
-    protected Class<User> entityType() {
-        return User.class;
-    }
-
-    @Override
-    protected long idOf(User user) {
-        return user.getId();
-    }
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    List<User> findAll();
 }

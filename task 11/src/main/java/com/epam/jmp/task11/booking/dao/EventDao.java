@@ -1,20 +1,28 @@
 package com.epam.jmp.task11.booking.dao;
 
 import com.epam.jmp.task11.booking.domain.Event;
+import jakarta.persistence.LockModeType;
+import jakarta.persistence.QueryHint;
+import org.hibernate.jpa.HibernateHints;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.QueryHints;
+import org.springframework.data.repository.query.Param;
 
-public final class EventDao extends AbstractMapDao<Event> {
+import java.util.List;
+import java.util.Optional;
+
+public interface EventDao extends JpaRepository<Event, Long> {
     @Override
-    protected String namespace() {
-        return "event";
-    }
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    Optional<Event> findById(Long id);
 
     @Override
-    protected Class<Event> entityType() {
-        return Event.class;
-    }
+    @QueryHints(@QueryHint(name = HibernateHints.HINT_CACHEABLE, value = "true"))
+    List<Event> findAll();
 
-    @Override
-    protected long idOf(Event event) {
-        return event.getId();
-    }
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select event from Event event where event.id = :id")
+    Optional<Event> findByIdForUpdate(@Param("id") long id);
 }
