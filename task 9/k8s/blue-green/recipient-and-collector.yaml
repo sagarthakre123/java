@@ -1,0 +1,197 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-recipient-blue
+  namespace: microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-recipient
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: micro-recipient
+        version: blue
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: micro-recipient
+          image: micro-recipient:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_RABBITMQ_HOST
+              value: rabbitmq
+            - name: SPRING_RABBITMQ_USERNAME
+              value: micro
+            - name: SPRING_RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: rabbitmq-password
+            - name: APP_QUEUE_NAME
+              value: notifications
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microservices
+            - name: SPRING_DATASOURCE_USERNAME
+              value: micro
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: postgres-password
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-recipient-green
+  namespace: microservices
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: micro-recipient
+      version: green
+  template:
+    metadata:
+      labels:
+        app: micro-recipient
+        version: green
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: micro-recipient
+          image: micro-recipient:1.1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: SPRING_RABBITMQ_HOST
+              value: rabbitmq
+            - name: SPRING_RABBITMQ_USERNAME
+              value: micro
+            - name: SPRING_RABBITMQ_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: rabbitmq-password
+            - name: APP_QUEUE_NAME
+              value: notifications
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microservices
+            - name: SPRING_DATASOURCE_USERNAME
+              value: micro
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: postgres-password
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 5
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-collector-blue
+  namespace: microservices
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: micro-collector
+      version: blue
+  template:
+    metadata:
+      labels:
+        app: micro-collector
+        version: blue
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: micro-collector
+          image: micro-collector:1.0.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: RECIPIENT_BASE_URL
+              value: http://micro-recipient:8080
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microservices
+            - name: SPRING_DATASOURCE_USERNAME
+              value: micro
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: postgres-password
+            - name: APP_COLLECTOR_POLL_INTERVAL_MS
+              value: "10000"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: micro-collector-green
+  namespace: microservices
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: micro-collector
+      version: green
+  template:
+    metadata:
+      labels:
+        app: micro-collector
+        version: green
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/path: /actuator/prometheus
+        prometheus.io/port: "8080"
+    spec:
+      containers:
+        - name: micro-collector
+          image: micro-collector:1.2.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          env:
+            - name: RECIPIENT_BASE_URL
+              value: http://micro-recipient:8080
+            - name: SPRING_DATASOURCE_URL
+              value: jdbc:postgresql://postgres:5432/microservices
+            - name: SPRING_DATASOURCE_USERNAME
+              value: micro
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: microservices-secrets
+                  key: postgres-password
+            - name: APP_COLLECTOR_POLL_INTERVAL_MS
+              value: "10000"
