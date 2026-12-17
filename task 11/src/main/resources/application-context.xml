@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:p="http://www.springframework.org/schema/p"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           https://www.springframework.org/schema/beans/spring-beans.xsd
+                           http://www.springframework.org/schema/context
+                           https://www.springframework.org/schema/context/spring-context.xsd">
+
+    <context:property-placeholder location="classpath:application.properties"/>
+
+    <bean id="inMemoryStorage"
+          class="com.epam.jmp.task11.booking.storage.InMemoryStorage"/>
+
+    <bean class="com.epam.jmp.task11.booking.config.StorageDataLoader"
+          p:seedFile="${booking.seed.file}"/>
+
+    <bean id="userDao" class="com.epam.jmp.task11.booking.dao.UserDao"
+          autowire="byType"/>
+    <bean id="eventDao" class="com.epam.jmp.task11.booking.dao.EventDao"
+          autowire="byType"/>
+    <bean id="ticketDao" class="com.epam.jmp.task11.booking.dao.TicketDao"
+          autowire="byType"/>
+
+    <bean id="userService" class="com.epam.jmp.task11.booking.service.UserService"
+          autowire="byType"/>
+    <bean id="eventService" class="com.epam.jmp.task11.booking.service.EventService"
+          autowire="byType"/>
+    <bean id="ticketService" class="com.epam.jmp.task11.booking.service.TicketService"
+          autowire="byType"/>
+
+    <bean id="bookingFacade" class="com.epam.jmp.task11.booking.facade.BookingFacadeImpl">
+        <constructor-arg ref="userService"/>
+        <constructor-arg ref="eventService"/>
+        <constructor-arg ref="ticketService"/>
+    </bean>
+</beans>
